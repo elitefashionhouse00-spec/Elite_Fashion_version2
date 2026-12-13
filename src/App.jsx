@@ -15,7 +15,7 @@ import AllCollection from './Pages/AllCollection';
 import Registration from './Pages/Registration';
 import Login from './Pages/Login';
 import Settings from './Pages/Settings';
-import Registraion2 from './Pages/Registraion2';
+
 
 function App() {
 
@@ -52,7 +52,6 @@ function App() {
         <Route path='/allcollection' element={<AllCollection/>}></Route>
         <Route path='/' element={<Products/>}></Route>
         <Route path='/registration' element={<Registration/>}></Route>
-        <Route path='/registration2' element={<Registraion2/>}></Route>
         <Route path='/login' element={<Login/>}></Route>
         <Route path='/settings' element={<Settings/>}></Route>
       </Route>
