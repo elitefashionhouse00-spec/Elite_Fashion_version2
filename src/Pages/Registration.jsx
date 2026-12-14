@@ -48,7 +48,6 @@ function Registration() {
         }
         if (name && email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && password && password.includes("A") && cpassword && cpassword === password) {
             setLoader(true)
-            console.log(name, email, password, cpassword)
             createUserWithEmailAndPassword(auth, email, password)
                 .then((userCredential) => {
                     // Signed up 

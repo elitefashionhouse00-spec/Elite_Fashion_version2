@@ -101,7 +101,7 @@ function InputField() {
         }))
 
         .then(res => {
-          console.log(res)
+        
           return set(push(ref(db, 'informations/')), {
             Image: res,
             Code: code,

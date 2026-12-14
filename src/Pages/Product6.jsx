@@ -37,7 +37,7 @@ function AllCollection() {
     let db = getDatabase()
 
     let arr = useSelector(state => state.name.value).filter((item)=> item.Price > 950 && item.Price <= 1050 )
-    console.log(arr)
+    
     
 
     let [vis, setVis] = useState(false)
