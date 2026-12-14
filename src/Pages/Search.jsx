@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import Navbar from '../Layouts/Navbar';
 import { FaSearch } from "react-icons/fa";
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { getDatabase, ref, remove, set } from 'firebase/database';
 import { useNavigate } from 'react-router-dom';
 import Box from '@mui/material/Box';
@@ -49,7 +49,7 @@ function Search() {
         setResult(arr.filter(item => item.Code === searchInp))
     }
 
-    const dispatch = useDispatch()
+
 
     let deletePro = (id) => {
         setLoader(true)
@@ -68,17 +68,19 @@ function Search() {
 
 
 
-    let [editimg, setEditimg] = useState(null)
+    let [editimg, setEditimg] = useState([])
     let [editcode, setEditcode] = useState('')
     let [editcolors, setEditcolors] = useState('')
     let [editpant, setEditpant] = useState('')
     let [editorna, setEditorna] = useState('')
     let [editcollect, setEditcollect] = useState('')
     let [editprice, setEditprice] = useState('')
-
-
-
+    let [editdescription, setEditdescription] = useState('')
     let [id, setId] = useState('')
+
+
+
+
 
     let edit = (id) => {
         setId(id)
@@ -91,6 +93,7 @@ function Search() {
                 setEditorna(item.Orna)
                 setEditcollect(item.Collect)
                 setEditprice(item.Price)
+                setEditdescription(item.TextArea)
             }
             return
         })
@@ -98,52 +101,99 @@ function Search() {
     }
 
 
-    let [preimg, setPreimg] = useState(null)
+    let [preimg, setPreimg] = useState([])
+
 
     let colimgfret = (e) => {
-        setPreimg(URL.createObjectURL(e.target.files[0]))
-        let formdata = new FormData()
-        formdata.append("file", e.target.files[0])
-        formdata.append("upload_preset", 'EliteFashiion')
-        fetch("https://api.cloudinary.com/v1_1/z7dn9zdp/image/upload", {
-            method: "POST",
-            body: formdata
-        })
-            .then((res) => res.json())
-            .then(res => setEditimg(res.secure_url))
+
+        setPreimg(Array.from(e.target.files).map(item => URL.createObjectURL(item)))
+        setEditimg(e)
+
     }
 
     const [open, setOpen] = React.useState(false);
     const handleOpen = () => setOpen(true);
     const handleClose = () => {
         setOpen(false)
-        setPreimg(null)
+        setPreimg([])
     };
 
-
-
     let update = () => {
-        console.log(editimg, editcode, editcolors, editpant, editorna, editcollect, editprice)
+        setCount(0)
         setLoader(true)
 
-        set(ref(db, 'informations/' + id), {
-            Image: editimg || null,
-            Code: editcode,
-            Colors: editcolors,
-            Pant: editpant,
-            Orna: editorna,
-            Price: editprice,
-            Collect: editcollect
-        })
-            .then(() => {
-                handleClose()
-                setLoader(false)
-                toast.success("Successfully Updated")
+        if (!Array.isArray(editimg)) {
+            Promise.all(
+                Array.from(editimg.target.files).map(item => {
+                    let formdata = new FormData()
+                    formdata.append("file", item)
+                    formdata.append("upload_preset", 'EliteFashiion')
+                    return fetch("https://api.cloudinary.com/v1_1/z7dn9zdp/image/upload", {
+                        method: "POST",
+                        body: formdata
+                    })
+                        .then(res => {
+                            if (!res.ok) {
+                                throw new Error("Upload faild")
+                            }
+                            return res.json()
+                        })
+                        .then(res => {
+                            if (!res.secure_url) {
+                                throw new Error("URL not found")
+                            }
+                            return res.secure_url
+                        })
+                })
+            )
+                .then((res) => {
+                    return set(ref(db, 'informations/' + id), {
+                        Image: res,
+                        Code: editcode,
+                        Colors: editcolors,
+                        Pant: editpant,
+                        Orna: editorna,
+                        Price: editprice,
+                        Collect: editcollect,
+                        TextArea: editdescription
+                    })
+                        .then(() => toast.success("Successfully Updated"))
+                        .catch(() => toast.error("Something Went Wrong"))
+                })
+                .catch(() => {
+                    toast.error("Something Went Wrong")
+                })
+                .finally(() => {
+                    setLoader(false)
+                    handleClose()
+                })
+
+        }
+
+        else {
+            set(ref(db, 'informations/' + id), {
+                Image: editimg,
+                Code: editcode,
+                Colors: editcolors,
+                Pant: editpant,
+                Orna: editorna,
+                Price: editprice,
+                Collect: editcollect,
+                TextArea: editdescription
             })
-            .catch(() => {
-                setLoader(false)
-                toast.error("Something Went Wrong")
-            })
+                .then(() => {
+                    handleClose()
+                    setLoader(false)
+                    toast.success("Successfully Updated")
+                })
+                .catch(() => {
+                    toast.error("Something Went Wrong")
+                    setLoader(false)
+                })
+                .finally(() => handleClose())
+        }
+
+
     }
 
 
@@ -155,18 +205,18 @@ function Search() {
     }, [arr, searchInp])
 
 
-    let [count, setCount] = useState(0)
+    let [count, setCount] = useState({})
 
-    let plus = () => {
-        setCount(prev =>
-            prev < result[0].Image.length - 1 ? prev + 1 : 0
-        )
+    let plus = (item) => {
+        const len = item.Image?.length || 0
+        if (!len) return
+        setCount(prev => ({ ...prev, [item.id]: ((prev[item.id] || 0) + 1) % len }))
     }
-console.log(result)
-    let minus = () => {
-        setCount(prev =>
-            prev > 0 ? prev - 1 : result[0].Image.length - 1
-        )
+    
+    let minus = (item) => {
+        const len = item.Image?.length || 0
+        if (!len) return
+        setCount(prev => ({ ...prev, [item.id]: ((prev[item.id] || 0) - 1 + len) % len }))
     }
 
     return (
@@ -175,7 +225,10 @@ console.log(result)
             <div className='px-3 my-5'>
                 <label htmlFor="search" className='font-normal!'>Search here by Code Number :</label>
                 <div className='w-full relative border-t border-b border-l border-[#b5b3b3] rounded-l-md rounded-b-md rounded-t-md'>
-                    <input type="search" className='outline-none w-[85.5%]! border-0! ' placeholder='Search by Code' name="" id="search" onChange={(e) => setSearchInp(e.target.value)} value={searchInp} />
+                    <input type="search" className='outline-none w-[85.5%]! border-0! ' placeholder='Search by Code' name="" id="search" onChange={(e) => {
+                        setSearchInp(e.target.value)
+                        setCount(0)
+                        }} value={searchInp} />
                     <div className=' bg-[#3045738b] inline-block p-[9.2px] px-[9.5px] rounded-tr-md rounded-br-md absolute top-0 right-0' onClick={searchPro}>
                         <FaSearch className='text-2xl text-[#fffdfdce]' />
                     </div>
@@ -190,15 +243,15 @@ console.log(result)
 
 
                             <div className='flex items-center justify-center gap-x-6'>
-                                <div className='inline-block p-3 rounded-full shadow-[0_8px_30px_rgba(0,0,0,0.07)]' onClick={minus}><MdOutlineArrowBackIos className='text-2xl' /></div>
+                                <div className='inline-block p-3 rounded-full shadow-[0_8px_30px_rgba(0,0,0,0.07)]' onClick={()=> minus(item)}><MdOutlineArrowBackIos className='text-2xl' /></div>
                                 <div className=" relative w-50 lg:w-60 xl:w-70 2xl:w-80 h-60.5 lg:h-70.5 xl:h-80.5 2xl:h-90.5 bg-[#f7f7f7] p-3">
                                     <img
-                                        src={item.Image[count]}
+                                        src={item.Image?.[count[item.id] || 0]}
                                         alt="Product 507"
                                         className="h-full w-full rounded-xl object-top object-cover"
                                     />
                                 </div>
-                                <div className='inline-block p-3 rounded-full shadow-[0_8px_30px_rgba(0,0,0,0.07)]' onClick={plus}><MdArrowForwardIos className='text-2xl ' /></div>
+                                <div className='inline-block p-3 rounded-full shadow-[0_8px_30px_rgba(0,0,0,0.07)]' onClick={()=> plus(item)}><MdArrowForwardIos className='text-2xl ' /></div>
                             </div>
 
 
@@ -250,7 +303,13 @@ console.log(result)
                                     </div>
 
                                 </div>
-
+                                {
+                                    item.TextArea
+                                        ? <div className='border-b border-[#f0f0f0] py-1'>
+                                            <p className='text-center text-[13px] font-semibold font-[inter]'>{item.TextArea}</p>
+                                        </div>
+                                        : ''
+                                }
 
                                 <div className="mt-3 flex items-center justify-between rounded-sm bg-[#f7f9fc] px-3 py-1">
                                     <span className="text-[13px] text-[#777]">
@@ -287,8 +346,6 @@ console.log(result)
 
 
 
-
-
             <Modal
                 keepMounted
                 open={open}
@@ -298,11 +355,30 @@ console.log(result)
                 <Box sx={style}>
                     <div className='flex items-center flex-col gap-y-5'>
                         <div>
-                            <div className='w-10/10 h-60 overflow-hidden'>
-                                <img src={preimg ? preimg : editimg} alt="" className='w-full h-full object-cover object-top' />
+
+                            <div className='flex justify-center items-center gap-3'>
+                                {
+                                    preimg.length > 0
+                                        ?
+                                        preimg.map((item, index) => {
+                                            return <div className='w-5/10 h-30 overflow-hidden' key={index} >
+                                                <img src={item} alt="" className='w-full h-full object-cover object-top' />
+                                            </div>
+                                        })
+
+
+                                        :
+                                        Array.isArray(editimg) &&
+                                        editimg.map((item, index) => {
+                                            return <div className='w-5/10 h-30 overflow-hidden' key={index} >
+                                                <img src={item} alt="" className='w-full h-full object-cover object-top' />
+                                            </div>
+                                        })
+                                }
                             </div>
+
                             <label htmlFor="image" className='py-1 px-2.5 bg-blue-500 text-white'>Upload a image</label>
-                            <input type="file" id='image' className='hidden!' onChange={(e) => colimgfret(e)} />
+                            <input type="file" id='image' className='hidden!' multiple onChange={(e) => colimgfret(e)} />
                         </div>
 
                         <input type="number" name="" id="" placeholder='Code Number' value={editcode} onChange={(e) => setEditcode(e.target.value)} />
@@ -311,7 +387,7 @@ console.log(result)
                         <input type="text" name="" id="" placeholder='Orna' value={editorna} onChange={(e) => setEditorna(e.target.value)} />
                         <input type="text" name="" id="" placeholder='Collect' value={editcollect} onChange={(e) => setEditcollect(e.target.value)} />
                         <input type="number" name="" id="" placeholder='Price' value={editprice} onChange={(e) => setEditprice(e.target.value)} />
-
+                        <textarea name="" id="" placeholder='Description' value={editdescription} onChange={(e) => setEditdescription(e.target.value)} className='border border-gray-300 rounded-md p-2 w-full' ></textarea>
                         {
                             loader
                                 ? <div className='fixed flex justify-center w-full top-[50%]'>
@@ -329,7 +405,6 @@ console.log(result)
                                 </div>
                                 : ''
                         }
-
                         <div>
                             <button className='py-1 px-3 bg-blue-500 font-[inter] text-white rounded-md me-2' onClick={handleClose}>Cancel</button>
                             <button className='py-1 px-3 bg-blue-500 font-[inter] text-white rounded-md ' onClick={update}>Update</button>
@@ -339,7 +414,6 @@ console.log(result)
 
                 </Box>
             </Modal>
-
 
             <ToastContainer />
 

@@ -3,20 +3,20 @@ import Navbar from '../Layouts/Navbar';
 import { Link, useNavigate } from 'react-router-dom';
 import { getDatabase, ref, onValue } from "firebase/database";
 import { useSelector } from 'react-redux';
-import { Hearts } from 'react-loader-spinner';
+
 
 // total collection, 
 
 
 function Products() {
 
-  let data = useSelector(state=> state.name1.value)
+  let data = useSelector(state => state.name1.value)
   const navigate = useNavigate()
-  useEffect(()=>{
-    if(data == null){
+  useEffect(() => {
+    if (data == null) {
       navigate("/login")
     }
-  },[])
+  }, [])
 
   const db = getDatabase();
   let [price1, setPrice1] = useState('')
@@ -29,16 +29,16 @@ function Products() {
 
   let arr2 = useSelector(state => state.name.value)
 
-  useEffect(()=>{
-    setPrice1(arr2.filter(item=> item.Price <= 650).length)
-    setPrice2(arr2.filter(item=> item.Price > 650 && item.Price <= 750).length)
-    setPrice3(arr2.filter(item=> item.Price > 750 && item.Price <= 850).length)
-    setPrice4(arr2.filter(item=> item.Price > 850 && item.Price <= 950).length)
-    setPrice5(arr2.filter(item=> item.Price > 950 && item.Price <= 1050).length)
-    setPrice6(arr2.filter(item=> item.Price > 1050).length)
-  },[arr2])
+  useEffect(() => {
+    setPrice1(arr2.filter(item => item.Price <= 650).length)
+    setPrice2(arr2.filter(item => item.Price > 650 && item.Price <= 750).length)
+    setPrice3(arr2.filter(item => item.Price > 750 && item.Price <= 850).length)
+    setPrice4(arr2.filter(item => item.Price > 850 && item.Price <= 950).length)
+    setPrice5(arr2.filter(item => item.Price > 950 && item.Price <= 1050).length)
+    setPrice6(arr2.filter(item => item.Price > 1050).length)
+  }, [arr2])
 
-  
+
 
   let text = "Welcome, to Elite_Fashion Stock Management System"
   let heaRef = useRef()
@@ -82,36 +82,37 @@ function Products() {
       </div>
 
       <div className='flex gap-5 flex-wrap py-4 px-1.5 justify-center'>
-        <div className='w-[45%] h-37.5 flex flex-col items-center justify-center rounded-2xl bg-blue-50 border border-[#d8f0f8ca]'>
+        <Link to={"/product1"} className='w-[45%] h-37.5 flex flex-col items-center justify-center rounded-2xl bg-blue-50 border border-[#d8f0f8ca]'>
           <p className='text-2xl font-semibold font-[inter] mb-2 text-[#4d4d4d]'>Total </p>
           <span className='text-xl font-medium text-[#4d4d4d]'>{`${arr2.length} Collections`}</span>
-        </div>
-        <div className='w-[45%] h-37.5 flex flex-col items-center justify-center rounded-2xl bg-blue-50 border border-[#d8f0f8ca]'>
+        </Link>
+
+        <Link to={"/product2"} className='w-[45%] h-37.5 flex flex-col items-center justify-center rounded-2xl bg-blue-50 border border-[#d8f0f8ca]'>
           <p className='text-xl font-semibold font-[inter] mb-2 text-[#4d4d4d]'>৳650 & below</p>
           <span className='text-lg font-medium text-[#4d4d4d]'>{`${price1} Collections`}</span>
-        </div>
-        <div className='w-[45%] h-37.5 flex flex-col items-center justify-center rounded-2xl bg-blue-50 border border-[#d8f0f8ca]'>
+        </Link>
+        <Link to={"/product3"} className='w-[45%] h-37.5 flex flex-col items-center justify-center rounded-2xl bg-blue-50 border border-[#d8f0f8ca]'>
           <p className='text-xl font-semibold font-[inter] mb-2 text-[#4d4d4d]'>৳651 – ৳750 </p>
           <span className='text-lg font-medium text-[#4d4d4d]'>{`${price2} Collections`}</span>
-        </div>
-        <div className='w-[45%] h-37.5 flex flex-col items-center justify-center rounded-2xl bg-blue-50 border border-[#d8f0f8ca]'>
+        </Link>
+        <Link to={"/product4"} className='w-[45%] h-37.5 flex flex-col items-center justify-center rounded-2xl bg-blue-50 border border-[#d8f0f8ca]'>
           <p className='text-xl font-semibold font-[inter] mb-2 text-[#4d4d4d]'>৳751 – ৳850 </p>
           <span className='text-lg font-medium text-[#4d4d4d]'>{`${price3} Collections`}</span>
-        </div>
-        <div className='w-[45%] h-37.5 flex flex-col items-center justify-center rounded-2xl bg-blue-50 border border-[#d8f0f8ca]'>
+        </Link>
+        <Link to={"/product5"} className='w-[45%] h-37.5 flex flex-col items-center justify-center rounded-2xl bg-blue-50 border border-[#d8f0f8ca]'>
           <p className='text-xl font-semibold font-[inter] mb-2 text-[#4d4d4d]'>৳851 – ৳950 </p>
           <span className='text-lg font-medium text-[#4d4d4d]'>{`${price4} Collections`}</span>
-        </div>
-        <div className='w-[45%] h-37.5 flex flex-col items-center justify-center rounded-2xl bg-blue-50 border border-[#d8f0f8ca]'>
+        </Link>
+        <Link to={"/product6"} className='w-[45%] h-37.5 flex flex-col items-center justify-center rounded-2xl bg-blue-50 border border-[#d8f0f8ca]'>
           <p className='text-xl font-semibold font-[inter] mb-2 text-[#4d4d4d]'>৳951 – ৳1,050 </p>
           <span className='text-lg font-medium text-[#4d4d4d]'>{`${price5} Collections`}</span>
-        </div>
-        <div className='w-[45%] h-37.5 flex flex-col items-center justify-center rounded-2xl bg-blue-50 border border-[#d8f0f8ca]'>
+        </Link>
+        <Link to={"/product7"} className='w-[45%] h-37.5 flex flex-col items-center justify-center rounded-2xl bg-blue-50 border border-[#d8f0f8ca]'>
           <p className='text-xl font-semibold font-[inter] mb-2 text-[#4d4d4d]'>Above ৳1,050 </p>
           <span className='text-lg font-medium text-[#4d4d4d]'>{`${price6} Collections`}</span>
-        </div>
-        
-        
+        </Link>
+
+
 
       </div>
 
